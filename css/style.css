@@ -132,7 +132,6 @@ header {
 .filters__container {
     margin-left: 60px;
     margin-right: 60px;
-    max-width: 1400px;
     display: flex;
     justify-content: space-between;
     align-items: center;

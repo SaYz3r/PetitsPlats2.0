@@ -255,22 +255,7 @@ class FilterManager {
      * Applique tous les filtres actifs
      */
     applyFilters() {
-        let filtered = this.recipes;
-
-        // Filtre par recherche principale
-        if (this.activeFilters.mainSearch && this.activeFilters.mainSearch.length >= 3) {
-            const searchTerm = this.activeFilters.mainSearch.toLowerCase();
-            
-            filtered = filtered.filter(recipe => {
-                const inTitle = recipe.name.toLowerCase().includes(searchTerm);
-                const inDescription = recipe.description.toLowerCase().includes(searchTerm);
-                const inIngredients = recipe.ingredients.some(ing => 
-                    ing.ingredient.toLowerCase().includes(searchTerm)
-                );
-                
-                return inTitle || inDescription || inIngredients;
-            });
-        }
+        let filtered = this.mainSearch();
 
         // Filtre par ingrédients
         if (this.activeFilters.ingredients.length > 0) {
@@ -353,6 +338,35 @@ class FilterManager {
         });
 
         return Array.from(optionsSet).sort();
+    }
+
+    mainSearch() {
+        let filtered = [];
+
+        if (this.activeFilters.mainSearch && this.activeFilters.mainSearch.length >= 3) {
+            const searchTerm = this.activeFilters.mainSearch.toLowerCase();
+            
+            for (let i = 0; i < this.recipes.length; i++) {
+                const recipe = this.recipes[i];
+                const inTitle = recipe.name.toLowerCase().includes(searchTerm);
+                const inDescription = recipe.description.toLowerCase().includes(searchTerm);
+                
+                let inIngredients = false;
+                for (let j = 0; j < recipe.ingredients.length; j++) {
+                    if (recipe.ingredients[j].ingredient.toLowerCase().includes(searchTerm)) {
+                        inIngredients = true;
+                        break;
+                    }
+                }
+                
+                if (inTitle || inDescription || inIngredients) {
+                    filtered.push(recipe);
+                }
+            }
+        } else {
+            filtered = [...this.recipes];
+        }
+        return filtered;
     }
 }
 
